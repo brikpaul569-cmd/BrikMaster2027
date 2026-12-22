@@ -1,0 +1,18 @@
+/* Colors can be overridden by the parent: --ghost-body and --ghost-face. */
+.ghost { position: relative; display: block; aspect-ratio: 99 / 162; }
+.ghost svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.body { fill: var(--ghost-body, var(--studio-beige)); }
+.eyes, .note { fill: var(--ghost-face, var(--studio-ink)); }
+.stem { fill: none; stroke: var(--ghost-face, var(--studio-ink)); stroke-width: 1.6; }
+.eyes { transform-box: fill-box; transform-origin: center; animation: blink 4.7s infinite; }
+.unlit .body { fill: color-mix(in srgb, var(--studio-beige) 14%, var(--bg-app)); stroke: var(--studio-beige); stroke-width: 1.6; }
+.unlit .eyes, .unlit .note { fill: var(--studio-beige); }
+.unlit .stem { stroke: var(--studio-beige); }
+.lit { clip-path: inset(-2% calc((1 - var(--mix, 1)) * 100%) -2% -2%); }
+@keyframes blink {
+  0%, 95%, 100% { transform: scaleY(1); }
+  97.5% { transform: scaleY(0.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eyes { animation: none; }
+}

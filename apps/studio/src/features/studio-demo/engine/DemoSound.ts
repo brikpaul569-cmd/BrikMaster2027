@@ -1,4 +1,4 @@
-import type { DemoPresetId } from "./characters";
+import type { DemoPresetId } from "./presets";
 
 /** AGENTS.md: every Web Audio parameter moves with this constant. */
 const SMOOTH = 0.02;

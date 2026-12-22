@@ -1,7 +1,7 @@
 /**
  * The public demo (/estudio) must stay in step with the product: the same
  * preset ids as the Studio, one shipped master per preset, and every text in
- * both languages. Without WebGL the page still renders and is usable.
+ * both languages.
  */
 import { existsSync } from "node:fs";
 import { join } from "node:path";
@@ -13,17 +13,10 @@ import es from "@/i18n/locales/es.json";
 import { PRESETS } from "@/presentation/components/ModulePanel";
 import LandingNavigation from "@/presentation/components/landing/LandingNavigation";
 import StudioDemoScreen from "./components/StudioDemoScreen";
-import { DEMO_PRESETS } from "./engine/characters";
+import { DEMO_PRESETS } from "./engine/presets";
 import { DemoSound } from "./engine/DemoSound";
 import { CLIPS } from "./engine/peaks";
 
-vi.mock("./engine/GhostScene", () => ({
-  GhostScene: class {
-    constructor() {
-      throw new Error("no WebGL");
-    }
-  },
-}));
 vi.mock("@/features/auth", () => ({ UserMenu: () => null, useAuth: () => ({ user: null }) }));
 
 const AUDIO = join(__dirname, "../../../public/audio/estudio");
@@ -57,7 +50,8 @@ describe("StudioDemoScreen", () => {
     vi.stubGlobal("IntersectionObserver", observer);
     vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
-    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    // jsdom has no layout: Range has no boxes.
+    Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
     toggle = vi.spyOn(DemoSound.prototype, "toggle").mockResolvedValue(undefined);
   });
   afterEach(() => {
@@ -66,7 +60,16 @@ describe("StudioDemoScreen", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders without WebGL and plays the preset that is clicked", () => {
+  it("draws Brik as a flat SVG and moves the original/master split with the slider", () => {
+    render(<StudioDemoScreen />);
+    const brik = screen.getByRole("img", { name: es.studioDemo.hero.imageAlt });
+    expect(brik.querySelectorAll("svg")).toHaveLength(2);
+
+    fireEvent.change(screen.getByRole("slider", { name: es.studioDemo.mixer.label }), { target: { value: "80" } });
+    expect(brik.parentElement?.style.getPropertyValue("--mix")).toBe("0.800");
+  });
+
+  it("plays the preset that is clicked", () => {
     render(<StudioDemoScreen />);
     const vintage = screen.getByRole("button", { name: /Vintage/ });
     fireEvent.click(vintage);

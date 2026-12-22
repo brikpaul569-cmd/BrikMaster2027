@@ -8,17 +8,15 @@ import {
 import { useTranslation } from "@/i18n";
 import { BASE_PATH } from "@/lib/basePath";
 import LanguageSwitcher from "@/presentation/components/LanguageSwitcher";
-import { DEMO_PRESETS } from "../engine/characters";
 import { DemoSound } from "../engine/DemoSound";
-import type { GhostScene, StageId } from "../engine/GhostScene";
+import { DemoStage, HERO_MIX, type StageId } from "../engine/DemoStage";
 import { CLIPS } from "../engine/peaks";
+import { DEMO_PRESETS } from "../engine/presets";
 import { drawWave } from "../engine/drawWave";
+import ClassicGhost from "./ClassicGhost";
 import styles from "./StudioDemoScreen.module.css";
 
 const AUDIO_URL = `${BASE_PATH}/audio/estudio`;
-const INITIAL_MIX = 0.52;
-/** Must match --studio-beige: WebGL draws the ownership band. */
-const BAND_COLOR = "#d9bb94";
 const BENEFITS = ["training", "rights", "repeatable"] as const;
 
 function AudioClip({ index, sound, active }: { index: number; sound: DemoSound; active: boolean }) {
@@ -27,7 +25,7 @@ function AudioClip({ index, sound, active }: { index: number; sound: DemoSound; 
   return (
     <button
       type="button"
-      data-clip
+      data-float
       hidden
       className={`${styles.clip} ${active ? styles.clipActive : ""}`}
       aria-pressed={active}
@@ -51,25 +49,47 @@ function AudioClip({ index, sound, active }: { index: number; sound: DemoSound; 
   );
 }
 
+/** Small ghosts and notes around the content; `arrangeFloats` places them. */
+function Floats({ items }: { items: readonly ("ghost" | "note")[] }) {
+  return items.map((item, index) => (
+    <span
+      key={index}
+      data-float
+      hidden
+      aria-hidden="true"
+      className={`${styles.float} ${item === "ghost" ? styles.spirit : styles.musical}`}
+      style={{ "--delay": `${index * -1.9}s` } as CSSProperties}
+    >
+      {item === "ghost" ? (
+        <ClassicGhost />
+      ) : (
+        <svg viewBox="0 0 24 24">
+          <path d="M9 18V5l12-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="16" r="3" />
+        </svg>
+      )}
+    </span>
+  ));
+}
+
 /**
- * Interactive demo of BrikMaster: Brik is the original/master comparator and
- * takes one character per preset. The 3D scene loads apart from the page, and
- * without WebGL the text, the audio and the controls keep working.
+ * Interactive demo of BrikMaster: Brik is the original/master comparator, and
+ * each preset lights him with its own color.
  */
 export default function StudioDemoScreen() {
   const { t, locale } = useTranslation();
   const rootRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const heroRef = useRef<HTMLDivElement>(null);
   const waveRef = useRef<HTMLCanvasElement>(null);
   const sliderRef = useRef<HTMLInputElement>(null);
-  const sceneRef = useRef<GhostScene | null>(null);
-  const mixRef = useRef(INITIAL_MIX);
+  const stageRef = useRef<DemoStage | null>(null);
+  const mixRef = useRef(HERO_MIX);
   const [sound] = useState(() => new DemoSound(AUDIO_URL));
   const { status, clip } = useSyncExternalStore(sound.subscribe, sound.getSnapshot, sound.getSnapshot);
   const [presetIndex, setPresetIndex] = useState(0);
   const [comparing, setComparing] = useState(false);
   const [stage, setStage] = useState<StageId>("hero");
-  const [sceneReady, setSceneReady] = useState(false);
 
   const paintWave = useCallback(() => {
     if (waveRef.current) drawWave(waveRef.current, mixRef.current, sound.progress);
@@ -79,49 +99,30 @@ export default function StudioDemoScreen() {
     (mix: number) => {
       mixRef.current = mix;
       if (sliderRef.current) sliderRef.current.value = String(mix * 100);
+      heroRef.current?.style.setProperty("--mix", mix.toFixed(3));
       paintWave();
     },
     [paintWave],
   );
 
-  const changeMix = (mix: number) => {
-    const value = Math.min(1, Math.max(0, mix));
-    if (sceneRef.current) {
-      sceneRef.current.setMix(value);
-    } else {
-      showMix(value);
-      sound.setMix(value);
-    }
-  };
+  const changeMix = (mix: number) => stageRef.current?.setMix(mix);
 
   useEffect(() => {
-    let cancelled = false;
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    void import("../engine/GhostScene")
-      .then(({ GhostScene }) => {
-        if (cancelled || !rootRef.current || !canvasRef.current) return;
-        sceneRef.current = new GhostScene({
-          root: rootRef.current,
-          canvas: canvasRef.current,
-          sound,
-          reducedMotion,
-          bandColor: BAND_COLOR,
-          onMix: showMix,
-          onStage: setStage,
-          onFrame: () => {
-            if (sound.playing) paintWave();
-          },
-        });
-        setSceneReady(true);
-      })
-      .catch((error: unknown) => {
-        console.warn("Studio demo without 3D", error);
-      });
+    if (!rootRef.current) return;
+    const demo = new DemoStage({
+      root: rootRef.current,
+      sound,
+      reducedMotion: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+      onMix: showMix,
+      onStage: setStage,
+      onFrame: () => {
+        if (sound.playing) paintWave();
+      },
+    });
+    stageRef.current = demo;
     return () => {
-      cancelled = true;
-      sceneRef.current?.dispose();
-      sceneRef.current = null;
-      setSceneReady(false);
+      demo.dispose();
+      stageRef.current = null;
     };
   }, [paintWave, showMix, sound]);
 
@@ -148,7 +149,6 @@ export default function StudioDemoScreen() {
   const choosePreset = (index: number) => {
     setPresetIndex(index);
     setComparing(false);
-    sceneRef.current?.setPreset(index);
     sound.stopClip();
     if (!sound.playing) void sound.toggle();
   };
@@ -159,9 +159,8 @@ export default function StudioDemoScreen() {
   };
 
   const dragBrik = (event: PointerEvent<HTMLDivElement>) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const width = Math.min(rect.width, rect.height * 0.96) * 0.88;
-    changeMix((event.clientX - (rect.left + rect.width / 2 - width / 2)) / width);
+    const brik = event.currentTarget.firstElementChild?.getBoundingClientRect();
+    if (brik?.width) changeMix((event.clientX - brik.left) / brik.width);
   };
 
   const playLabel = t(`studioDemo.player.${status}`);
@@ -187,9 +186,7 @@ export default function StudioDemoScreen() {
   );
 
   return (
-    <div ref={rootRef} className={`${styles.root} ${sceneReady ? styles.ready : ""}`}>
-      <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
-
+    <div ref={rootRef} className={styles.root}>
       <header className={styles.header}>
         <nav className={styles.wrap} aria-label={t("landing.nav.mainNav")}>
           <Link href="/" className={styles.brand} data-avoid-text>
@@ -213,7 +210,8 @@ export default function StudioDemoScreen() {
             {enter}
           </div>
           <div
-            className={styles.heroStage}
+            ref={heroRef}
+            className={`${styles.stage} ${styles.heroStage}`}
             data-stage="hero"
             onPointerDown={(event) => {
               event.currentTarget.setPointerCapture(event.pointerId);
@@ -223,8 +221,7 @@ export default function StudioDemoScreen() {
               if (event.buttons) dragBrik(event);
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element -- swapped for WebGL right after load */}
-            <img src={`${BASE_PATH}/brand/brik-arcilla.webp`} alt={t("studioDemo.hero.imageAlt")} />
+            <ClassicGhost split label={t("studioDemo.hero.imageAlt")} className={styles.brik} />
           </div>
           <div className={styles.mixer}>
             {playButton}
@@ -240,7 +237,7 @@ export default function StudioDemoScreen() {
                   type="range"
                   min={0}
                   max={100}
-                  defaultValue={INITIAL_MIX * 100}
+                  defaultValue={HERO_MIX * 100}
                   aria-label={t("studioDemo.mixer.label")}
                   onChange={(event) => changeMix(Number(event.target.value) / 100)}
                 />
@@ -251,10 +248,14 @@ export default function StudioDemoScreen() {
             </p>
           </div>
           <AudioClip index={0} sound={sound} active={clip === 0} />
+          <Floats items={["note", "ghost", "note"]} />
         </section>
 
         <section id="como-funciona" className={`${styles.process} ${styles.wrap}`} data-section="process">
-          <div className={styles.processStage} data-stage="process" />
+          <div className={`${styles.stage} ${styles.processStage}`} data-stage="process">
+            <ClassicGhost split className={styles.brik} />
+            <i className={styles.scan} aria-hidden="true" />
+          </div>
           <div>
             <div className={styles.step}>
               <h2 data-avoid-text data-fade>{t("studioDemo.process.title")}</h2>
@@ -272,6 +273,7 @@ export default function StudioDemoScreen() {
             </div>
           </div>
           <AudioClip index={1} sound={sound} active={clip === 1} />
+          <Floats items={["ghost", "note", "note", "ghost", "note"]} />
         </section>
 
         <section id="presets" className={`${styles.presets} ${styles.wrap}`} data-section="presets">
@@ -308,7 +310,13 @@ export default function StudioDemoScreen() {
             </div>
           </div>
           <div className={styles.presetColumn} style={{ "--light": preset.light } as CSSProperties}>
-            <div className={styles.presetStage} data-stage="presets" />
+            <div
+              className={`${styles.stage} ${styles.presetStage}`}
+              data-stage="presets"
+              style={{ "--mix": comparing ? 0 : 1 } as CSSProperties}
+            >
+              <ClassicGhost key={preset.id} split className={`${styles.brik} ${styles.pop}`} />
+            </div>
             <div className={styles.card} data-avoid aria-live="polite">
               <p>{t(`mastering.presets.${preset.id}.description`)}</p>
               <dl>
@@ -325,6 +333,7 @@ export default function StudioDemoScreen() {
             </div>
           </div>
           <AudioClip index={2} sound={sound} active={clip === 2} />
+          <Floats items={["note", "ghost", "note"]} />
         </section>
 
         <section className={styles.ownership} data-section="ownership">
@@ -340,13 +349,17 @@ export default function StudioDemoScreen() {
             </ul>
           </div>
           <AudioClip index={3} sound={sound} active={clip === 3} />
+          <Floats items={["ghost", "note", "ghost", "note"]} />
         </section>
 
         <section className={`${styles.start} ${styles.wrap}`} data-section="start">
-          <div className={styles.startStage} data-stage="start" />
+          <div className={`${styles.stage} ${styles.startStage}`} data-stage="start">
+            <ClassicGhost className={styles.brik} />
+          </div>
           <h2 data-avoid-text>{t("studioDemo.start.title")}</h2>
           {enter}
           <AudioClip index={4} sound={sound} active={clip === 4} />
+          <Floats items={["ghost", "note", "ghost", "note", "ghost", "ghost"]} />
         </section>
       </main>
     </div>
