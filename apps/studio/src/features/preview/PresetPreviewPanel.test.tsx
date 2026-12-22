@@ -106,6 +106,13 @@ async function pickReady(id: string, lufs = -9, originalLufs = -18) {
   });
 }
 
+/**
+ * Fakes only the timeouts the panel uses. jsdom drives requestAnimationFrame
+ * with a setInterval: faking that one can leave the frame loop dead for the
+ * next tests, and `AnimatePresence mode="wait"` never swaps its text.
+ */
+const fakeTimeouts = () => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+
 beforeEach(() => {
   player = idlePlayer();
   playerCalls.length = 0;
@@ -122,7 +129,7 @@ afterEach(() => {
 
 describe("PresetPreviewPanel", () => {
   it("labels the 30 s window as mm:ss – mm:ss and moves it from the slider (S1)", () => {
-    vi.useFakeTimers();
+    fakeTimeouts();
     renderPanel();
     const slider = screen.getByRole("slider", { name: "preview.windowLabel" });
     expect(slider).toHaveProperty("max", "170");
@@ -220,7 +227,7 @@ describe("PresetPreviewPanel", () => {
   });
 
   it("offers a retry and another 30 s window when the window failed", () => {
-    vi.useFakeTimers();
+    fakeTimeouts();
     player = { ...idlePlayer(), error: "boom", errorKind: "timeout" };
     renderPanel();
 
@@ -238,7 +245,7 @@ describe("PresetPreviewPanel", () => {
   });
 
   it("retries the window on its own while the track is still analyzed", () => {
-    vi.useFakeTimers();
+    fakeTimeouts();
     player = { ...idlePlayer(), error: "busy", errorKind: "analyzing" };
     renderPanel();
 

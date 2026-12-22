@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Activity, AlertCircle, Disc3, Loader2, Plus, SlidersHorizontal, Upload, X } from "lucide-react";
 import JSZip from "jszip";
@@ -129,7 +129,8 @@ export default function AlbumMastering({ signedIn = false }: AlbumMasteringProps
   /** The album's project, created on the first upload and shared by every track. */
   const projectRef = useRef<Promise<string> | null>(null);
 
-  useEffect(() => {
+  // Before paint: a step clicked as soon as its button shows must see these tracks.
+  useLayoutEffect(() => {
     tracksRef.current = tracks;
   }, [tracks]);
 

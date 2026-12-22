@@ -291,6 +291,23 @@ describe("AlbumMastering listening (S3)", () => {
   });
 });
 
+describe("AlbumMastering steps", () => {
+  it("a step clicked the moment its button appears is not lost", async () => {
+    // The observer runs right after the commit, before React's passive effects.
+    const observer = new MutationObserver(() => {
+      const mix = screen.queryByRole("button", { name: "album.mixGroup:1" });
+      if (!mix) return;
+      observer.disconnect();
+      mix.click();
+    });
+    observer.observe(document.body, { subtree: true, childList: true });
+
+    await measuredAlbum();
+
+    await waitFor(() => expect(api.submitProjectSessionMix).toHaveBeenCalledTimes(1));
+  });
+});
+
 describe("AlbumMastering partial master (L8)", () => {
   it("mastering part of the album sends the album's own LRA median", async () => {
     await measuredAlbum();
