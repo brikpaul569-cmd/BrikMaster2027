@@ -26,6 +26,7 @@
 .root section { position: relative; scroll-margin-top: 24px; }
 .root :focus-visible { outline: 3px solid var(--accent-primary); outline-offset: 4px; border-radius: 6px; }
 .root header, .root main { position: relative; z-index: 1; }
+.canvas { position: fixed; inset: 0; z-index: 0; width: 100%; height: 100%; pointer-events: none; }
 .wrap { width: min(1240px, 100%); margin-inline: auto; padding-inline: clamp(18px, 5vw, 56px); }
 
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border: 0; border-radius: 26px; background: var(--accent-primary); color: var(--color-on-primary); font: 700 17px/1.1 var(--font-jakarta); text-decoration: none; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
@@ -48,23 +49,9 @@
 .copy { display: grid; align-self: center; justify-items: start; gap: 24px; }
 .root .copy h1 { font-size: clamp(38px, 5.5vw, 76px); letter-spacing: -0.03em; }
 .root .copy p { max-width: 27em; color: var(--text-secondary); font-size: 19px; }
-/* Brik's boxes. --light is the preset color, --level the loudness (0 to 1). */
-.stage { position: relative; background: radial-gradient(closest-side, color-mix(in srgb, var(--light, var(--studio-beige)) 24%, transparent), transparent); }
-.brik { position: absolute; inset: 0; height: 86%; max-width: 90%; margin: auto; pointer-events: none; user-select: none; animation: float 6s ease-in-out infinite; }
-.brik svg { transform: scale(calc(1 + var(--level, 0) * 0.06)); transform-origin: 50% 100%; }
-.pop { animation: pop 0.45s ease-out, float 6s ease-in-out 0.45s infinite; }
-.pop svg { transition: clip-path 0.35s ease; }
-.scan { position: absolute; left: 50%; top: calc(7% + var(--scan, 0) * 86%); width: min(70%, 420px); height: 3px; margin-left: calc(min(70%, 420px) / -2); border-radius: 2px; background: var(--accent-primary); box-shadow: 0 0 18px var(--accent-primary); opacity: var(--scan-opacity, 0); transition: opacity 0.25s; }
-@keyframes float {
-  0%, 100% { transform: translateY(1.2%) rotate(-1deg); }
-  50% { transform: translateY(-1.2%) rotate(1deg); }
-}
-@keyframes pop {
-  0% { transform: scale(0.86) rotate(-5deg); }
-  60% { transform: scale(1.04) rotate(2deg); }
-}
-
-.heroStage { min-height: 300px; cursor: ew-resize; touch-action: pan-y; }
+.heroStage { position: relative; min-height: 300px; cursor: ew-resize; touch-action: pan-y; }
+.heroStage img { position: absolute; inset: 0; max-width: 100%; height: 96%; margin: auto; object-fit: contain; user-select: none; pointer-events: none; }
+.ready .heroStage img { visibility: hidden; }
 .mixer { display: grid; grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: center; gap: 10px 26px; }
 .mixer .note { grid-column: 1 / -1; }
 .ends { display: flex; justify-content: space-between; font-weight: 700; }
@@ -98,7 +85,7 @@
 .card dd { margin: 0; color: var(--light); font: 700 22px/1.2 var(--font-jakarta); font-variant-numeric: tabular-nums; }
 
 .ownership { padding-block: clamp(64px, 11vw, 140px); background: var(--studio-beige); color: var(--studio-ink); }
-.ownership { --ghost-body: var(--studio-ink); --ghost-face: var(--studio-beige); --note-color: var(--studio-ink); }
+.ready .ownership { background: none; }
 .root .ownership h2 { font-size: clamp(44px, 8.4vw, 116px); line-height: 0.98; letter-spacing: -0.04em; }
 .ownership ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(24px, 4vw, 56px); margin: clamp(36px, 5vw, 72px) 0 0; padding: 0; list-style: none; }
 .ownership li { font-size: 18px; }
@@ -117,12 +104,6 @@
 .clip::after { content: ""; position: absolute; inset: 0; border-radius: 10px; background: var(--accent-primary); opacity: 0.22; transform: scaleX(0); transform-origin: left; pointer-events: none; }
 .clipActive::after { transform: scaleX(1); transition: transform 3.75s linear; }
 .clipActive span::before { width: 9px; height: 9px; border: 0; background: var(--accent-primary); }
-.float { position: absolute; z-index: 0; pointer-events: none; animation: levitate 7s ease-in-out var(--delay, 0s) infinite; }
-.float[hidden] { display: none; }
-.spirit { width: 46px; opacity: 0.85; }
-.musical { width: 34px; height: 34px; }
-.float.musical { color: var(--note-color, var(--studio-muted)); }
-.float.musical svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes levitate {
   0%, 100% { transform: translateY(-6px) rotate(-3deg); }
   50% { transform: translateY(7px) rotate(2.5deg); }
@@ -154,6 +135,6 @@
   .controls .button { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .clip, .float, .brik { animation: none; }
-  .button, .list b, .clipActive::after, .pop svg, .scan { transition: none; }
+  .clip { animation: none; }
+  .button, .list b, .clipActive::after { transition: none; }
 }
