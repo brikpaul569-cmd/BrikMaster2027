@@ -109,9 +109,12 @@ export const metadata: Metadata = {
     creator: "@brikaudio",
   },
   icons: {
-    icon: "/brand/mascota-3d.webp",
+    icon: [
+      { url: "/brand/brik-favicon.svg", type: "image/svg+xml", sizes: "any" },
+      { url: "/brand/brik-favicon.png", type: "image/png", sizes: "48x48" },
+    ],
     apple: "/brand/mascota-3d.webp",
-    shortcut: "/brand/mascota-3d.webp",
+    shortcut: "/brand/brik-favicon.png",
   },
   robots: {
     index: true,

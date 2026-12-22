@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- "Negativo" from the brand's ghost style sheet, on its cream so it also shows on dark tabs. -->
+  <rect width="64" height="64" rx="14" fill="#f5ede6"/>
+  <g transform="translate(14.9 3.6) scale(.36)">
+    <path fill="#1e1f21" d="M0 47.5A47.5 47.5 0 0 1 95 47.5V152a5.5 5.5 0 0 1-11 0V128a5 5 0 0 0-10 0V144a5.5 5.5 0 0 1-11 0V128a5.5 5.5 0 0 0-11 0V152a5.5 5.5 0 0 1-11 0V128a5 5 0 0 0-10 0V144a5.5 5.5 0 0 1-11 0V128a4.5 4.5 0 0 0-9 0V152a5.5 5.5 0 0 1-11 0Z"/>
+    <circle cx="29" cy="59" r="9.7" fill="#f5ede6"/>
+    <circle cx="65.5" cy="59" r="9.7" fill="#f5ede6"/>
+  </g>
+</svg>
