@@ -34,13 +34,20 @@ describe("updateSession (signed out)", () => {
     expect(res.headers.get("location")).toBeNull();
   });
 
+  it("lets a signed-out visitor try the interactive demo", async () => {
+    const res = await signedOut("/estudio");
+    expect(res.headers.get("location")).toBeNull();
+  });
+
   it("still sends a signed-out visitor of the studio to /login", async () => {
     const res = await signedOut("/upload");
     expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/login");
   });
 
   it("does not open lookalike paths", async () => {
-    const res = await signedOut("/instalar-x");
-    expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/login");
+    for (const path of ["/instalar-x", "/estudio-x"]) {
+      const res = await signedOut(path);
+      expect(new URL(res.headers.get("location") ?? "").pathname).toBe("/login");
+    }
   });
 });

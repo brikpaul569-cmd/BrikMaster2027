@@ -23,6 +23,9 @@ const navLinks: NavLink[] = [
   { id: "faq", label: "landing.nav.faq" },
 ];
 
+/** The interactive demo is its own public page, not a section of the landing. */
+const STUDIO_DEMO_HREF = "/estudio";
+
 // Context for shared mobile menu state
 interface MobileMenuContextType {
   isOpen: boolean;
@@ -45,7 +48,7 @@ function DesktopNav() {
   const { activeSection, onLinkClick } = useMobileMenu();
 
   return (
-    <nav className="hidden lg:flex items-center gap-1" aria-label={t("landing.nav.mainNav", "Navegación principal")}>
+    <nav className="hidden xl:flex items-center gap-1" aria-label={t("landing.nav.mainNav", "Navegación principal")}>
       {navLinks.map((link) => {
         const isActive = activeSection === link.id;
         return (
@@ -63,6 +66,12 @@ function DesktopNav() {
           </Link>
         );
       })}
+      <Link
+        href={STUDIO_DEMO_HREF}
+        className="px-3.5 py-1.5 rounded-lg font-body-sm text-xs font-semibold text-primary transition-all duration-200 hover:bg-[var(--surface-hover)]"
+      >
+        {t("landing.nav.studioDemo", "Entra al estudio y prueba")}
+      </Link>
     </nav>
   );
 }
@@ -75,7 +84,7 @@ function MobileMenuButton() {
   return (
     <button
       type="button"
-      className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
+      className="xl:hidden min-w-[44px] min-h-[44px] flex items-center justify-center p-2.5 rounded-lg text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--surface-hover)] transition-colors"
       onClick={() => setIsOpen(!isOpen)}
       aria-expanded={isOpen}
       aria-controls="mobile-menu"
@@ -173,7 +182,7 @@ function MobileDrawer() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-[9999] h-[100dvh] w-screen lg:hidden"
+          className="fixed inset-0 z-[9999] h-[100dvh] w-screen xl:hidden"
           onClick={handleClose}
           role="dialog"
           aria-modal="true"
@@ -236,6 +245,14 @@ function MobileDrawer() {
                   </button>
                 );
               })}
+
+              <Link
+                href={STUDIO_DEMO_HREF}
+                onClick={handleClose}
+                className="block w-full px-4 py-3.5 rounded-xl font-sans text-base font-semibold text-primary transition-all duration-200 hover:bg-[var(--surface-hover)] active:scale-[0.98]"
+              >
+                {t("landing.nav.studioDemo", "Entra al estudio y prueba")}
+              </Link>
 
               {/* User Controls / Language / Theme */}
               <div className="pt-4 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">

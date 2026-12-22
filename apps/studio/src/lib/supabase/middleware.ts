@@ -62,6 +62,8 @@ export async function updateSession(request: NextRequest) {
     pathname === "/" ||
     // Install page: opened from the landing QR on a phone that is signed out.
     pathname === "/instalar" ||
+    // Interactive demo linked from the landing menu.
+    pathname === "/estudio" ||
     isAuthRoute ||
     pathname.startsWith("/api") ||
     pathname.startsWith("/voz");

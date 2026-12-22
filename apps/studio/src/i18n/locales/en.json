@@ -968,7 +968,8 @@
       "closeMenu": "Close menu",
       "menuLabel": "Navigation menu",
       "mainNav": "Main navigation",
-      "mobileNav": "Mobile navigation"
+      "mobileNav": "Mobile navigation",
+      "studioDemo": "Enter the studio and try it"
     },
     "hero": {
       "title": "Professional masters in seconds.",
@@ -1582,5 +1583,75 @@
     },
     "pickLabel": "Preset to try",
     "pickPlaceholder": "Pick a preset…"
+  },
+  "studioDemo": {
+    "meta": {
+      "title": "Enter the studio and try it",
+      "description": "Try BrikMaster without an account: compare an original song with its master and hear all eight profiles."
+    },
+    "nav": {
+      "process": "How it works",
+      "presets": "Profiles"
+    },
+    "hero": {
+      "title": "Professional masters in seconds.",
+      "body": "Drag Brik and hear the difference. This is a real song, mastered with the same engine you will use on yours.",
+      "imageAlt": "Brik, the BrikMaster ghost, with one eye that drops like a musical note"
+    },
+    "player": {
+      "idle": "Listen",
+      "loading": "Loading…",
+      "playing": "Pause",
+      "error": "Try again"
+    },
+    "mixer": {
+      "master": "Brik master",
+      "original": "Original",
+      "label": "How much of the master is applied",
+      "note": "Both play at the same volume, so you compare the sound and not the loudness. Song: “El viento y yo” by Brikman Paul."
+    },
+    "clip": "Listen to a clip of the song, minute {time}",
+    "process": {
+      "title": "Brik listens before touching anything.",
+      "upload": {
+        "title": "You upload your mix",
+        "body": "Just as it left your session. No step damages your original audio."
+      },
+      "diagnosis": {
+        "title": "Brik diagnoses it",
+        "body": "It checks the state of your audio and tells you what it needs: splitting stems, mixing first, or going straight to the master.",
+        "example": "“I hear masking between 180 Hz and 320 Hz. I suggest clearing the instrumental and raising vocal presence by 1.5 dB.”"
+      },
+      "approve": {
+        "title": "You decide what gets applied",
+        "body": "You approve each suggestion. Nothing is applied without your approval."
+      }
+    },
+    "presets": {
+      "title": "A Brik for every sound",
+      "compare": "Compare with the original",
+      "back": "Back to {name}",
+      "loudness": "Loudness",
+      "truePeak": "Peak",
+      "note": "A 22-second excerpt mastered with BrikMaster in each profile. The original plays at −14 LUFS."
+    },
+    "ownership": {
+      "title": "Your music is yours.",
+      "training": {
+        "title": "No AI training",
+        "body": "We never use your songs to train any artificial intelligence."
+      },
+      "rights": {
+        "title": "100% your rights",
+        "body": "BrikMaster claims nothing over your mix, your master, or the files you upload."
+      },
+      "repeatable": {
+        "title": "Repeatable results",
+        "body": "The engine is deterministic: the same file gives the same master, take after take."
+      }
+    },
+    "start": {
+      "title": "Upload your next mix."
+    }
   }
 }

@@ -968,7 +968,8 @@
       "closeMenu": "Cerrar menú",
       "menuLabel": "Menú de navegación",
       "mainNav": "Navegación principal",
-      "mobileNav": "Navegación móvil"
+      "mobileNav": "Navegación móvil",
+      "studioDemo": "Entra al estudio y prueba"
     },
     "hero": {
       "title": "Masters profesionales en segundos.",
@@ -1582,5 +1583,75 @@
     },
     "pickLabel": "Preset para probar",
     "pickPlaceholder": "Elige un preset…"
+  },
+  "studioDemo": {
+    "meta": {
+      "title": "Entra al estudio y prueba",
+      "description": "Prueba BrikMaster sin crear una cuenta: compara una canción original con su master y escucha los ocho perfiles."
+    },
+    "nav": {
+      "process": "Cómo funciona",
+      "presets": "Perfiles"
+    },
+    "hero": {
+      "title": "Masters profesionales en segundos.",
+      "body": "Arrastra a Brik y escucha la diferencia. Es una canción real, masterizada con el mismo motor que usarás con la tuya.",
+      "imageAlt": "Brik, el fantasma de BrikMaster, con un ojo que baja como una nota musical"
+    },
+    "player": {
+      "idle": "Escuchar",
+      "loading": "Cargando…",
+      "playing": "Pausar",
+      "error": "Prueba de nuevo"
+    },
+    "mixer": {
+      "master": "Master de Brik",
+      "original": "Original",
+      "label": "Cuánto master se aplica",
+      "note": "Los dos suenan al mismo volumen, para que compares el sonido y no la fuerza. Canción: “El viento y yo”, de Brikman Paul."
+    },
+    "clip": "Escucha un recorte de la canción, minuto {time}",
+    "process": {
+      "title": "Brik escucha antes de tocar nada.",
+      "upload": {
+        "title": "Subes tu mezcla",
+        "body": "Tal como salió de tu sesión. Tu audio original no se daña en ningún paso."
+      },
+      "diagnosis": {
+        "title": "Brik la diagnostica",
+        "body": "Revisa el estado de tu audio y te dice qué necesita: separar stems, mezclar primero o ir directo al master.",
+        "example": "“Detecto enmascaramiento entre 180 Hz y 320 Hz. Te sugiero despejar el canal instrumental y subir 1.5 dB la presencia vocal.”"
+      },
+      "approve": {
+        "title": "Tú decides qué se aplica",
+        "body": "Apruebas cada sugerencia. Nada se aplica sin tu aprobación."
+      }
+    },
+    "presets": {
+      "title": "Un Brik para cada sonido",
+      "compare": "Comparar con el original",
+      "back": "Volver a {name}",
+      "loudness": "Volumen",
+      "truePeak": "Pico máximo",
+      "note": "Fragmento de 22 segundos masterizado con BrikMaster en cada perfil. El original suena a −14 LUFS."
+    },
+    "ownership": {
+      "title": "Tu música es tuya.",
+      "training": {
+        "title": "Sin entrenar IA",
+        "body": "Nunca usamos tus canciones para entrenar ninguna inteligencia artificial."
+      },
+      "rights": {
+        "title": "Derechos al 100%",
+        "body": "BrikMaster no reclama nada sobre tu mezcla, tu master ni los archivos que cargas."
+      },
+      "repeatable": {
+        "title": "Resultado repetible",
+        "body": "El motor es determinista: el mismo archivo produce el mismo master, toma a toma."
+      }
+    },
+    "start": {
+      "title": "Sube tu próxima mezcla."
+    }
   }
 }
